@@ -1,15 +1,26 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { Index } from '@upstash/vector';
 import { IVectorProvider } from './vector-provider.interface';
+import { UpstashCredentials, PineconeCredentials } from '../dto/upload-embeddings.dto';
 
 @Injectable()
 export class UpstashProvider implements IVectorProvider {
   private readonly logger = new Logger(UpstashProvider.name);
 
-  async uploadVectors(indexName: string, embeddings: number[][], texts: string[]): Promise<void> {
+  async uploadVectors(
+    indexName: string,
+    embeddings: number[][],
+    texts: string[],
+    credentials: UpstashCredentials | PineconeCredentials
+  ): Promise<void> {
+    if (!('url' in credentials && 'token' in credentials)) {
+      throw new BadRequestException('Invalid credentials for Upstash provider');
+    }
+
+    const upstashCreds = credentials as UpstashCredentials;
     const index = new Index({
-      url: process.env.UPSTASH_VECTOR_URL,
-      token: process.env.UPSTASH_VECTOR_TOKEN,
+      url: upstashCreds.url,
+      token: upstashCreds.token,
     });
 
     const vectors = embeddings.map((embedding, i) => ({

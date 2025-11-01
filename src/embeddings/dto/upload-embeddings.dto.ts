@@ -1,9 +1,42 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUrl, IsEnum, IsOptional, IsInt, Min } from 'class-validator';
+import { IsString, IsUrl, IsEnum, IsOptional, IsInt, Min, ValidateNested, IsObject } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export enum VectorProvider {
   UPSTASH = 'upstash',
   PINECONE = 'pinecone',
+}
+
+export class UpstashCredentials {
+  @ApiProperty({
+    description: 'Upstash Vector URL',
+    example: 'https://your-index.upstash.io',
+  })
+  @IsUrl()
+  url: string;
+
+  @ApiProperty({
+    description: 'Upstash Vector Token',
+    example: 'your-token-here',
+  })
+  @IsString()
+  token: string;
+}
+
+export class PineconeCredentials {
+  @ApiProperty({
+    description: 'Pinecone API Key',
+    example: 'your-api-key-here',
+  })
+  @IsString()
+  apiKey: string;
+
+  @ApiProperty({
+    description: 'Pinecone environment',
+    example: 'us-east-1-aws',
+  })
+  @IsString()
+  environment: string;
 }
 
 export enum EmbeddingModel {
@@ -36,6 +69,17 @@ export class UploadEmbeddingsDto {
   })
   @IsEnum(VectorProvider)
   provider: VectorProvider;
+
+  @ApiProperty({
+    description: 'Provider credentials (object type depends on provider)',
+    oneOf: [
+      { $ref: '#/components/schemas/UpstashCredentials' },
+      { $ref: '#/components/schemas/PineconeCredentials' },
+    ],
+    example: { url: 'https://your-index.upstash.io', token: 'your-token-here' },
+  })
+  @IsObject()
+  credentials: UpstashCredentials | PineconeCredentials;
 
   @ApiProperty({
     description: 'Embedding model to use',

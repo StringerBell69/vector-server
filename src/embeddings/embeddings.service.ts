@@ -67,7 +67,7 @@ export class EmbeddingsService {
 
       const provider = this.providerFactory.getProvider(dto.provider);
 
-      await provider.uploadVectors(dto.indexName, embeddings, chunks);
+      await provider.uploadVectors(dto.indexName, embeddings, chunks, dto.credentials);
       this.logger.log(`Uploaded vectors to ${dto.provider}`);
 
       const tokensUsed = chunks.reduce((sum, chunk) => sum + Math.ceil(chunk.length / 4), 0);
