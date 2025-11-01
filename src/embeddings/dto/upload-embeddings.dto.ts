@@ -71,11 +71,7 @@ export class UploadEmbeddingsDto {
   provider: VectorProvider;
 
   @ApiProperty({
-    description: 'Provider credentials (object type depends on provider)',
-    oneOf: [
-      { $ref: '#/components/schemas/UpstashCredentials' },
-      { $ref: '#/components/schemas/PineconeCredentials' },
-    ],
+    description: 'Provider credentials (object type depends on provider). For Upstash: { url: string, token: string }. For Pinecone: { apiKey: string, environment: string }',
     example: { url: 'https://your-index.upstash.io', token: 'your-token-here' },
   })
   @IsObject()
